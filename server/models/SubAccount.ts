@@ -96,4 +96,4 @@ SubAccountSchema.pre("save", async function (next) {
   next();
 });
 
-export default mongoose.model<ISubAccount>("SubAccount", SubAccountSchema);
+export default mongoose.models.SubAccount || mongoose.model<ISubAccount>("SubAccount", SubAccountSchema);

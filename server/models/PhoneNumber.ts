@@ -87,4 +87,4 @@ PhoneNumberSchema.index({ userId: 1, isActive: 1 });
 PhoneNumberSchema.index({ userId: 1, assignedTo: 1 });
 PhoneNumberSchema.index({ number: 1 }, { unique: true });
 
-export default mongoose.model<IPhoneNumber>("PhoneNumber", PhoneNumberSchema);
+export default mongoose.models.PhoneNumber || mongoose.model<IPhoneNumber>("PhoneNumber", PhoneNumberSchema);
