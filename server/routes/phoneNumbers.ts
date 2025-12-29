@@ -259,6 +259,65 @@ export const getAvailableNumbers = async (req: AuthRequest, res: Response) => {
   }
 };
 
+// Search available numbers for purchase from Twilio
+export const searchTwilioNumbers = async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.user?._id;
+    const { country = "US", areaCode, searchQuery } = req.query;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "User not authenticated",
+      });
+    }
+
+    // Get user's Twilio credentials
+    const userSettings = await UserSettings.findOne({ userId });
+    if (!userSettings?.twilioCredentials?.isConnected) {
+      return res.status(400).json({
+        success: false,
+        message: "Twilio is not connected. Please connect your Twilio account in settings.",
+      });
+    }
+
+    // Search for available numbers via Twilio
+    const twilioService = createTwilioService(
+      userSettings.twilioCredentials.accountSid,
+      userSettings.twilioCredentials.authToken
+    );
+
+    const searchParams: any = {};
+    if (areaCode) {
+      searchParams.areaCode = areaCode;
+    }
+    if (searchQuery) {
+      searchParams.contains = searchQuery;
+    }
+
+    const result = await twilioService.getAvailablePhoneNumbers(country as string, searchParams);
+
+    if (!result.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Failed to search available numbers",
+        error: result.error,
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      data: result.numbers,
+    });
+  } catch (error) {
+    console.error("Search Twilio numbers error:", error);
+    res.status(500).json({
+      success: false,
+      message: "Failed to search available numbers",
+    });
+  }
+};
+
 // Get numbers assigned to a specific sub-account
 export const getAssignedNumbers = async (req: AuthRequest, res: Response) => {
   try {
