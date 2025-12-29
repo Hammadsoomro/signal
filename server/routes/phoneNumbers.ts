@@ -68,6 +68,68 @@ export const purchasePhoneNumber = async (req: AuthRequest, res: Response) => {
       });
     }
 
+    // Get user's Twilio credentials
+    const userSettings = await UserSettings.findOne({ userId });
+    if (!userSettings?.twilioCredentials?.isConnected) {
+      return res.status(400).json({
+        success: false,
+        message: "Twilio is not connected. Please connect your Twilio account in settings.",
+      });
+    }
+
+    // Get user for wallet balance check
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    // Check wallet balance
+    if (user.walletBalance < monthlyPrice) {
+      return res.status(400).json({
+        success: false,
+        message: "Insufficient wallet balance",
+        required: monthlyPrice,
+        available: user.walletBalance,
+      });
+    }
+
+    // Purchase number via Twilio
+    const twilioService = createTwilioService(
+      userSettings.twilioCredentials.accountSid,
+      userSettings.twilioCredentials.authToken
+    );
+
+    const purchaseResult = await twilioService.purchasePhoneNumber(number);
+
+    if (!purchaseResult.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Failed to purchase phone number from Twilio",
+        error: purchaseResult.error,
+      });
+    }
+
+    // Deduct from wallet
+    user.walletBalance -= monthlyPrice;
+    await user.save();
+
+    // Create transaction record
+    const transaction = new Transaction({
+      userId,
+      type: "debit",
+      amount: monthlyPrice,
+      description: `Phone number purchase: ${number}`,
+      status: "completed",
+      relatedTo: {
+        type: "phone_number",
+        id: number,
+      },
+    });
+    await transaction.save();
+
     // Create new phone number record
     const newPhoneNumber = new PhoneNumber({
       userId,
@@ -77,7 +139,9 @@ export const purchasePhoneNumber = async (req: AuthRequest, res: Response) => {
       state,
       country,
       monthlyPrice,
-      capabilities: capabilities || ["SMS", "Voice"],
+      capabilities: purchaseResult.capabilities ?
+        Object.keys(purchaseResult.capabilities).filter(k => purchaseResult.capabilities[k]) :
+        capabilities || ["SMS", "Voice"],
       isActive: true,
       purchaseDate: new Date(),
       assignedTo: null,
