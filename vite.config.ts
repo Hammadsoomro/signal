@@ -1,6 +1,7 @@
 import { defineConfig, Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
+// vite.config.ts
 import { createServer } from "./server";
 
 // https://vitejs.dev/config/
