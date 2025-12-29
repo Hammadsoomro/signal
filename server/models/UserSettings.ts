@@ -201,7 +201,6 @@ const UserSettingsSchema: Schema = new Schema(
   }
 );
 
-// Indexes for better query performance
-UserSettingsSchema.index({ userId: 1 }, { unique: true });
+// No additional indexes needed (userId has unique: true in field definition)
 
 export default mongoose.models.UserSettings || mongoose.model<IUserSettings>("UserSettings", UserSettingsSchema);

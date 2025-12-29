@@ -97,9 +97,8 @@ const ScheduledMessageSchema: Schema = new Schema(
 );
 
 // Add indexes for better query performance
-ScheduledMessageSchema.index({ userId: 1, status: 1 });
-ScheduledMessageSchema.index({ userId: 1, scheduledFor: 1 });
-ScheduledMessageSchema.index({ scheduledFor: 1, status: 1 });
-ScheduledMessageSchema.index({ status: 1, scheduledFor: 1 }); // For background job processing
+ScheduledMessageSchema.index({ status: 1 });
+ScheduledMessageSchema.index({ scheduledFor: 1 });
+ScheduledMessageSchema.index({ scheduledFor: 1, status: 1 }); // For background job processing
 
 export default mongoose.models.ScheduledMessage || mongoose.model<IScheduledMessage>("ScheduledMessage", ScheduledMessageSchema);

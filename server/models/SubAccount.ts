@@ -78,8 +78,7 @@ const SubAccountSchema: Schema = new Schema(
 );
 
 // Add compound indexes for better query performance
-SubAccountSchema.index({ userId: 1, status: 1 });
-SubAccountSchema.index({ email: 1 }, { unique: true });
+SubAccountSchema.index({ status: 1 });
 
 // Ensure max 3 active sub-accounts per user
 SubAccountSchema.pre("save", async function (next) {
