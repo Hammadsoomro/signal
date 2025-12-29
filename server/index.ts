@@ -55,6 +55,13 @@ import {
   exportUserSettings,
 } from "./routes/userSettings";
 
+import {
+  connectTwilio,
+  disconnectTwilio,
+  getTwilioStatus,
+  testTwilioConnection,
+} from "./routes/twilioSettings";
+
 import { syncPhoneNumberAssignments } from "./routes/syncAssignments";
 
 export function createServer() {
