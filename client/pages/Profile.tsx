@@ -1147,6 +1147,117 @@ export default function Profile() {
                 </CardContent>
               </Card>
             )}
+
+            {activeTab === "twilio" && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Twilio Settings</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {twilioConnected ? (
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-4 p-4 bg-green-50 rounded-lg border border-green-200">
+                        <Smartphone className="w-6 h-6 text-green-600" />
+                        <div>
+                          <h3 className="font-semibold text-green-900">
+                            Twilio Connected
+                          </h3>
+                          <p className="text-sm text-green-700">
+                            Your Twilio account is connected and ready to use.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Button
+                          variant="outline"
+                          onClick={handleTestTwilio}
+                          disabled={twilioLoading}
+                          className="w-full"
+                        >
+                          Test Connection
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          onClick={handleDisconnectTwilio}
+                          disabled={twilioLoading}
+                          className="w-full"
+                        >
+                          Disconnect Twilio
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <p className="text-sm text-gray-600">
+                        Connect your Twilio account to send SMS messages and manage phone numbers.
+                      </p>
+
+                      <div>
+                        <Label htmlFor="accountSid">Account SID</Label>
+                        <Input
+                          id="accountSid"
+                          type="text"
+                          placeholder="Your Twilio Account SID"
+                          value={twilioCredentials.accountSid}
+                          onChange={(e) =>
+                            setTwilioCredentials((prev) => ({
+                              ...prev,
+                              accountSid: e.target.value,
+                            }))
+                          }
+                        />
+                        <p className="text-xs text-gray-500 mt-1">
+                          Find this in your Twilio console Account Settings
+                        </p>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="authToken">Auth Token</Label>
+                        <div className="relative">
+                          <Input
+                            id="authToken"
+                            type={showAuthToken ? "text" : "password"}
+                            placeholder="Your Twilio Auth Token"
+                            value={twilioCredentials.authToken}
+                            onChange={(e) =>
+                              setTwilioCredentials((prev) => ({
+                                ...prev,
+                                authToken: e.target.value,
+                              }))
+                            }
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="absolute right-0 top-0 h-full px-3"
+                            onClick={() => setShowAuthToken(!showAuthToken)}
+                          >
+                            {showAuthToken ? (
+                              <EyeOff className="w-4 h-4" />
+                            ) : (
+                              <Eye className="w-4 h-4" />
+                            )}
+                          </Button>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-1">
+                          Find this in your Twilio console Account Settings
+                        </p>
+                      </div>
+
+                      <Button
+                        onClick={handleConnectTwilio}
+                        disabled={twilioLoading}
+                        className="w-full"
+                      >
+                        {twilioLoading ? "Connecting..." : "Connect Twilio"}
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
           </div>
         </div>
       </div>
