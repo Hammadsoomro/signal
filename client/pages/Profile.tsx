@@ -335,6 +335,17 @@ export default function Profile() {
               <Bell className="w-4 h-4 inline mr-2" />
               Notifications
             </button>
+            <button
+              onClick={() => setActiveTab("twilio")}
+              className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${
+                activeTab === "twilio"
+                  ? "bg-blue-100 text-blue-900"
+                  : "hover:bg-gray-100"
+              }`}
+            >
+              <Smartphone className="w-4 h-4 inline mr-2" />
+              Twilio Settings
+            </button>
           </div>
 
           <div className="flex-1">
