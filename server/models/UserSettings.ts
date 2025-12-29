@@ -204,4 +204,4 @@ const UserSettingsSchema: Schema = new Schema(
 // Indexes for better query performance
 UserSettingsSchema.index({ userId: 1 }, { unique: true });
 
-export default mongoose.model<IUserSettings>("UserSettings", UserSettingsSchema);
+export default mongoose.models.UserSettings || mongoose.model<IUserSettings>("UserSettings", UserSettingsSchema);

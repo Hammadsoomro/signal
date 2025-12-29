@@ -102,4 +102,4 @@ ScheduledMessageSchema.index({ userId: 1, scheduledFor: 1 });
 ScheduledMessageSchema.index({ scheduledFor: 1, status: 1 });
 ScheduledMessageSchema.index({ status: 1, scheduledFor: 1 }); // For background job processing
 
-export default mongoose.model<IScheduledMessage>("ScheduledMessage", ScheduledMessageSchema);
+export default mongoose.models.ScheduledMessage || mongoose.model<IScheduledMessage>("ScheduledMessage", ScheduledMessageSchema);
