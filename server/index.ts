@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import { connectDatabase } from "./config/database";
+
 import {
   registerUser,
   loginUser,
@@ -10,6 +11,7 @@ import {
   getCurrentUser,
   googleAuth,
 } from "./routes/auth";
+
 import {
   getUserPhoneNumbers,
   purchasePhoneNumber,
@@ -18,13 +20,16 @@ import {
   getAssignedNumbers,
   releasePhoneNumber,
   addPhoneNumberToUser,
+  searchTwilioNumbers,
 } from "./routes/phoneNumbers";
+
 import {
   getWalletBalance,
   getTransactionHistory,
   debitWallet,
   creditWallet,
 } from "./routes/wallet";
+
 import {
   getUserSubAccounts,
   createSubAccount,
@@ -32,6 +37,7 @@ import {
   deleteSubAccount,
   transferFunds,
 } from "./routes/subAccounts";
+
 import {
   getUserConversations,
   getConversationMessages,
@@ -41,6 +47,7 @@ import {
   deleteConversation,
   receiveSMSMessage,
 } from "./routes/conversations";
+
 import {
   getUserSettings,
   updateUserSettings,
@@ -48,13 +55,14 @@ import {
   resetUserSettings,
   exportUserSettings,
 } from "./routes/userSettings";
+
 import {
-  createPaymentIntent,
-  confirmPayment,
-  getPaymentMethods,
-  createCustomer,
-  handleWebhook,
-} from "./routes/stripe";
+  connectTwilio,
+  disconnectTwilio,
+  getTwilioStatus,
+  testTwilioConnection,
+} from "./routes/twilioSettings";
+
 import { syncPhoneNumberAssignments } from "./routes/syncAssignments";
 
 export function createServer() {
@@ -68,7 +76,7 @@ export function createServer() {
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
-  // Example API routes
+  // Health check route
   app.get("/api/ping", (_req, res) => {
     const ping = process.env.PING_MESSAGE ?? "ping";
     res.json({ message: ping });
@@ -86,12 +94,10 @@ export function createServer() {
       });
     } catch (error) {
       console.error("Database test error:", error);
-      res
-        .status(500)
-        .json({
-          error: "Database test failed",
-          details: error?.message || error,
-        });
+      res.status(500).json({
+        error: "Database test failed",
+        details: error instanceof Error ? error.message : String(error),
+      });
     }
   });
 
@@ -143,6 +149,7 @@ export function createServer() {
   app.post("/api/phone-numbers/purchase", verifyToken, purchasePhoneNumber);
   app.post("/api/phone-numbers/assign", verifyToken, assignPhoneNumber);
   app.get("/api/phone-numbers/available", verifyToken, getAvailableNumbers);
+  app.get("/api/phone-numbers/search", verifyToken, searchTwilioNumbers);
   app.get(
     "/api/phone-numbers/assigned/:subAccountId",
     verifyToken,
@@ -187,7 +194,7 @@ export function createServer() {
     verifyToken,
     deleteConversation,
   );
-  app.post("/api/sms/webhook", receiveSMSMessage); // Webhook for incoming SMS
+  app.post("/api/sms/webhook", receiveSMSMessage);
 
   // User Settings routes
   app.get("/api/user/settings", verifyToken, getUserSettings);
@@ -196,16 +203,11 @@ export function createServer() {
   app.post("/api/user/settings/reset", verifyToken, resetUserSettings);
   app.get("/api/user/settings/export", verifyToken, exportUserSettings);
 
-  // Stripe payment routes
-  app.post(
-    "/api/stripe/create-payment-intent",
-    verifyToken,
-    createPaymentIntent,
-  );
-  app.post("/api/stripe/confirm-payment", verifyToken, confirmPayment);
-  app.get("/api/stripe/payment-methods", verifyToken, getPaymentMethods);
-  app.post("/api/stripe/create-customer", verifyToken, createCustomer);
-  app.post("/api/stripe/webhook", handleWebhook);
+  // Twilio Settings routes
+  app.post("/api/twilio/connect", verifyToken, connectTwilio);
+  app.post("/api/twilio/disconnect", verifyToken, disconnectTwilio);
+  app.get("/api/twilio/status", verifyToken, getTwilioStatus);
+  app.post("/api/twilio/test", verifyToken, testTwilioConnection);
 
   // Sync routes
   app.post(

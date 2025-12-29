@@ -39,7 +39,6 @@ import {
   Wallet as WalletIcon,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { signalWireClient } from "@/lib/signalwire";
 import { useUserNumbers, PurchasedNumber } from "@/contexts/UserNumbersContext";
 import { useWallet } from "@/contexts/WalletContext";
 
@@ -137,40 +136,62 @@ export default function BuyNumbers() {
     setIsLoading(true);
 
     try {
-      // Use SignalWire API to search for numbers
-      const response = await signalWireClient.getAvailablePhoneNumbers(
-        selectedCountry,
-        searchQuery,
+      // Search for numbers via Twilio backend API
+      const params = new URLSearchParams();
+      if (selectedCountry) params.append("country", selectedCountry);
+      if (selectedState && selectedState !== "all")
+        params.append("areaCode", selectedState);
+      if (searchQuery) params.append("searchQuery", searchQuery);
+
+      const response = await fetch(
+        `/api/phone-numbers/search?${params.toString()}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
       );
 
-      // Convert SignalWire response to our format
-      const numbers =
-        response.available_phone_numbers?.map((num: any, index: number) => ({
-          id: `sw_${index}`,
-          number: num.phone_number,
-          city: num.locality,
-          state: num.region,
-          country: selectedCountry,
-          price: 2.5, // Monthly price
-          features: ["SMS"], // Primary feature is SMS
-          carrier: "SignalWire",
-        })) || [];
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to search numbers");
+      }
+
+      const data = await response.json();
+
+      // Convert Twilio response to our format
+      const numbers = (data.data || []).map((num: any, index: number) => ({
+        id: `tw_${index}`,
+        number: num.phoneNumber,
+        city: num.rateCenter || "Unknown",
+        state: num.isoCountry || selectedCountry,
+        country: selectedCountry,
+        price: 1.0, // Monthly price
+        features: num.capabilities
+          ? Object.keys(num.capabilities).filter((k) => num.capabilities[k])
+          : ["SMS"],
+        carrier: "Twilio",
+      }));
 
       setAvailableNumbers(numbers);
 
       toast({
         title: "Search Complete",
-        description: `Found ${numbers.length} available numbers from SignalWire`,
+        description: `Found ${numbers.length} available numbers`,
       });
     } catch (error) {
-      console.error("SignalWire search error:", error);
+      console.error("Number search error:", error);
 
       // No numbers available from SMS service
       setAvailableNumbers([]);
 
       toast({
         title: "Service Unavailable",
-        description: "SignalWire API unavailable. Please try again later.",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Failed to search available numbers. Make sure Twilio is connected in settings.",
         variant: "destructive",
       });
     } finally {
@@ -228,7 +249,7 @@ export default function BuyNumbers() {
         throw new Error("Failed to purchase phone number");
       }
     } catch (error) {
-      console.error("SignalWire purchase error:", error);
+      console.error("Purchase error:", error);
       toast({
         title: "Purchase Failed",
         description:

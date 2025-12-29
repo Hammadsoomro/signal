@@ -36,6 +36,12 @@ export interface IUserSettings extends Document {
     apiKeyLabel?: string;
     rateLimitOverride?: number;
   };
+  twilioCredentials?: {
+    accountSid: string;
+    authToken: string;
+    isConnected: boolean;
+    connectedAt?: Date;
+  };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -118,17 +124,20 @@ const UserSettingsSchema: Schema = new Schema(
         min: 15,
         max: 1440, // 24 hours
       },
-      allowedIPs: [{
-        type: String,
-        validate: {
-          validator: function(ip: string) {
-            // Basic IP validation
-            const ipRegex = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$|^::1$|^localhost$/;
-            return ipRegex.test(ip);
+      allowedIPs: [
+        {
+          type: String,
+          validate: {
+            validator: function (ip: string) {
+              // Basic IP validation
+              const ipRegex =
+                /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$|^::1$|^localhost$/;
+              return ipRegex.test(ip);
+            },
+            message: "Invalid IP address format",
           },
-          message: 'Invalid IP address format'
-        }
-      }],
+        },
+      ],
       loginNotifications: {
         type: Boolean,
         default: true,
@@ -158,33 +167,35 @@ const UserSettingsSchema: Schema = new Schema(
       webhookUrl: {
         type: String,
         validate: {
-          validator: function(url: string) {
+          validator: function (url: string) {
             if (!url) return true; // Allow empty
             try {
               new URL(url);
-              return url.startsWith('https://');
+              return url.startsWith("https://");
             } catch {
               return false;
             }
           },
-          message: 'Webhook URL must be a valid HTTPS URL'
-        }
+          message: "Webhook URL must be a valid HTTPS URL",
+        },
       },
-      webhookEvents: [{
-        type: String,
-        enum: [
-          'sms.received',
-          'sms.sent',
-          'sms.delivered',
-          'sms.failed',
-          'conversation.created',
-          'conversation.updated',
-          'wallet.credited',
-          'wallet.debited',
-          'number.purchased',
-          'number.released'
-        ]
-      }],
+      webhookEvents: [
+        {
+          type: String,
+          enum: [
+            "sms.received",
+            "sms.sent",
+            "sms.delivered",
+            "sms.failed",
+            "conversation.created",
+            "conversation.updated",
+            "wallet.credited",
+            "wallet.debited",
+            "number.purchased",
+            "number.released",
+          ],
+        },
+      ],
       apiKeyLabel: {
         type: String,
         maxlength: 50,
@@ -195,13 +206,31 @@ const UserSettingsSchema: Schema = new Schema(
         max: 10000,
       },
     },
+    twilioCredentials: {
+      accountSid: {
+        type: String,
+        default: null,
+      },
+      authToken: {
+        type: String,
+        default: null,
+      },
+      isConnected: {
+        type: Boolean,
+        default: false,
+      },
+      connectedAt: {
+        type: Date,
+        default: null,
+      },
+    },
   },
   {
     timestamps: true,
-  }
+  },
 );
 
-// Indexes for better query performance
-UserSettingsSchema.index({ userId: 1 }, { unique: true });
+// No additional indexes needed (userId has unique: true in field definition)
 
-export default mongoose.model<IUserSettings>("UserSettings", UserSettingsSchema);
+export default mongoose.models.UserSettings ||
+  mongoose.model<IUserSettings>("UserSettings", UserSettingsSchema);

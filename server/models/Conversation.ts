@@ -142,7 +142,6 @@ const ConversationSchema: Schema = new Schema(
 // Add indexes for better query performance
 MessageSchema.index({ conversationId: 1, createdAt: -1 });
 MessageSchema.index({ senderId: 1, createdAt: -1 });
-MessageSchema.index({ externalId: 1 }, { sparse: true });
 
 ConversationSchema.index({ userId: 1, lastMessageTime: -1 });
 ConversationSchema.index({ userId: 1, contactNumber: 1 }, { unique: true });
@@ -153,8 +152,8 @@ ConversationSchema.index({
   lastMessageTime: -1,
 });
 
-export const Message = mongoose.model<IMessage>("Message", MessageSchema);
-export const Conversation = mongoose.model<IConversation>(
-  "Conversation",
-  ConversationSchema,
-);
+export const Message =
+  mongoose.models.Message || mongoose.model<IMessage>("Message", MessageSchema);
+export const Conversation =
+  mongoose.models.Conversation ||
+  mongoose.model<IConversation>("Conversation", ConversationSchema);

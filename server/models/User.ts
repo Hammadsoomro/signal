@@ -135,4 +135,5 @@ UserSchema.index({ phone: 1 });
 UserSchema.index({ googleId: 1 }, { unique: true, sparse: true });
 UserSchema.index({ createdAt: -1 });
 
-export default mongoose.model<IUser>("User", UserSchema);
+export default mongoose.models.User ||
+  mongoose.model<IUser>("User", UserSchema);

@@ -57,12 +57,13 @@ const TransactionSchema: Schema = new Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Add indexes for better query performance
-TransactionSchema.index({ userId: 1, createdAt: -1 });
-TransactionSchema.index({ userId: 1, type: 1 });
+TransactionSchema.index({ createdAt: -1 });
+TransactionSchema.index({ type: 1 });
 TransactionSchema.index({ reference: 1 });
 
-export default mongoose.model<ITransaction>("Transaction", TransactionSchema);
+export default mongoose.models.Transaction ||
+  mongoose.model<ITransaction>("Transaction", TransactionSchema);

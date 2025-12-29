@@ -74,19 +74,18 @@ const SubAccountSchema: Schema = new Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Add compound indexes for better query performance
-SubAccountSchema.index({ userId: 1, status: 1 });
-SubAccountSchema.index({ email: 1 }, { unique: true });
+SubAccountSchema.index({ status: 1 });
 
 // Ensure max 3 active sub-accounts per user
 SubAccountSchema.pre("save", async function (next) {
   if (this.isNew && this.status !== "deleted") {
     const count = await (this.constructor as any).countDocuments({
       userId: this.userId,
-      status: { $ne: "deleted" }
+      status: { $ne: "deleted" },
     });
     if (count >= 3) {
       const error = new Error("Maximum 3 sub-accounts allowed per user");
@@ -96,4 +95,5 @@ SubAccountSchema.pre("save", async function (next) {
   next();
 });
 
-export default mongoose.model<ISubAccount>("SubAccount", SubAccountSchema);
+export default mongoose.models.SubAccount ||
+  mongoose.model<ISubAccount>("SubAccount", SubAccountSchema);

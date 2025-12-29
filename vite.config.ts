@@ -1,7 +1,10 @@
 import { defineConfig, Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
+import dotenv from "dotenv";
 import path from "path";
-import { createServer } from "./server";
+import { createServer } from "./server"; // ✅ correct export name
+
+dotenv.config();
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -9,7 +12,7 @@ export default defineConfig(({ mode }) => ({
     host: "::",
     port: 8080,
     fs: {
-      allow: ["./client", "./shared"],
+      allow: [".", "./client", "./shared"],
       deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "server/**"],
     },
   },
@@ -30,16 +33,10 @@ function expressPlugin(): Plugin {
     name: "express-plugin",
     apply: "serve", // Only apply during development (serve mode)
     configureServer(server) {
-      const app = createServer();
+      const app = createServer(); // ✅ uses your server/index.ts
 
-      // Add Express app as middleware to Vite dev server with higher priority
-      server.middlewares.use((req, res, next) => {
-        if (req.url?.startsWith('/api')) {
-          app(req, res, next);
-        } else {
-          next();
-        }
-      });
+      // Add Express app as middleware to Vite dev server
+      server.middlewares.use(app);
     },
   };
 }

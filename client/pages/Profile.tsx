@@ -19,6 +19,7 @@ import {
   Camera,
   Save,
   Edit3,
+  Smartphone,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { Textarea } from "@/components/ui/textarea";
@@ -69,6 +70,13 @@ export default function Profile() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showAuthToken, setShowAuthToken] = useState(false);
+  const [twilioConnected, setTwilioConnected] = useState(false);
+  const [twilioLoading, setTwilioLoading] = useState(false);
+  const [twilioCredentials, setTwilioCredentials] = useState({
+    accountSid: "",
+    authToken: "",
+  });
 
   const [profile, setProfile] = useState<UserProfile>({
     id: user?.id || "1",
@@ -151,6 +159,127 @@ export default function Profile() {
     });
   };
 
+  const handleConnectTwilio = async () => {
+    if (!twilioCredentials.accountSid || !twilioCredentials.authToken) {
+      toast({
+        title: "Error",
+        description: "Please fill in both Account SID and Auth Token.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setTwilioLoading(true);
+    try {
+      const response = await fetch("/api/twilio/connect", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(twilioCredentials),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setTwilioConnected(true);
+        toast({
+          title: "Success",
+          description: "Twilio account connected successfully!",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: data.error || "Failed to connect Twilio account.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to connect Twilio account.",
+        variant: "destructive",
+      });
+    } finally {
+      setTwilioLoading(false);
+    }
+  };
+
+  const handleDisconnectTwilio = async () => {
+    setTwilioLoading(true);
+    try {
+      const response = await fetch("/api/twilio/disconnect", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setTwilioConnected(false);
+        setTwilioCredentials({
+          accountSid: "",
+          authToken: "",
+        });
+        toast({
+          title: "Success",
+          description: "Twilio account disconnected successfully!",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: data.error || "Failed to disconnect Twilio account.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to disconnect Twilio account.",
+        variant: "destructive",
+      });
+    } finally {
+      setTwilioLoading(false);
+    }
+  };
+
+  const handleTestTwilio = async () => {
+    setTwilioLoading(true);
+    try {
+      const response = await fetch("/api/twilio/test", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        toast({
+          title: "Success",
+          description: `Twilio connection test passed! Account: ${data.account?.friendlyName}`,
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: data.error || "Twilio connection test failed.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to test Twilio connection.",
+        variant: "destructive",
+      });
+    } finally {
+      setTwilioLoading(false);
+    }
+  };
+
   const getInitials = (firstName: string, lastName: string) => {
     return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
   };
@@ -205,6 +334,17 @@ export default function Profile() {
             >
               <Bell className="w-4 h-4 inline mr-2" />
               Notifications
+            </button>
+            <button
+              onClick={() => setActiveTab("twilio")}
+              className={`w-full text-left px-4 py-2 rounded-lg transition-colors ${
+                activeTab === "twilio"
+                  ? "bg-blue-100 text-blue-900"
+                  : "hover:bg-gray-100"
+              }`}
+            >
+              <Smartphone className="w-4 h-4 inline mr-2" />
+              Twilio Settings
             </button>
           </div>
 
@@ -1004,6 +1144,118 @@ export default function Profile() {
                       }
                     />
                   </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {activeTab === "twilio" && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Twilio Settings</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {twilioConnected ? (
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-4 p-4 bg-green-50 rounded-lg border border-green-200">
+                        <Smartphone className="w-6 h-6 text-green-600" />
+                        <div>
+                          <h3 className="font-semibold text-green-900">
+                            Twilio Connected
+                          </h3>
+                          <p className="text-sm text-green-700">
+                            Your Twilio account is connected and ready to use.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Button
+                          variant="outline"
+                          onClick={handleTestTwilio}
+                          disabled={twilioLoading}
+                          className="w-full"
+                        >
+                          Test Connection
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          onClick={handleDisconnectTwilio}
+                          disabled={twilioLoading}
+                          className="w-full"
+                        >
+                          Disconnect Twilio
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      <p className="text-sm text-gray-600">
+                        Connect your Twilio account to send SMS messages and
+                        manage phone numbers.
+                      </p>
+
+                      <div>
+                        <Label htmlFor="accountSid">Account SID</Label>
+                        <Input
+                          id="accountSid"
+                          type="text"
+                          placeholder="Your Twilio Account SID"
+                          value={twilioCredentials.accountSid}
+                          onChange={(e) =>
+                            setTwilioCredentials((prev) => ({
+                              ...prev,
+                              accountSid: e.target.value,
+                            }))
+                          }
+                        />
+                        <p className="text-xs text-gray-500 mt-1">
+                          Find this in your Twilio console Account Settings
+                        </p>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="authToken">Auth Token</Label>
+                        <div className="relative">
+                          <Input
+                            id="authToken"
+                            type={showAuthToken ? "text" : "password"}
+                            placeholder="Your Twilio Auth Token"
+                            value={twilioCredentials.authToken}
+                            onChange={(e) =>
+                              setTwilioCredentials((prev) => ({
+                                ...prev,
+                                authToken: e.target.value,
+                              }))
+                            }
+                          />
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="absolute right-0 top-0 h-full px-3"
+                            onClick={() => setShowAuthToken(!showAuthToken)}
+                          >
+                            {showAuthToken ? (
+                              <EyeOff className="w-4 h-4" />
+                            ) : (
+                              <Eye className="w-4 h-4" />
+                            )}
+                          </Button>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-1">
+                          Find this in your Twilio console Account Settings
+                        </p>
+                      </div>
+
+                      <Button
+                        onClick={handleConnectTwilio}
+                        disabled={twilioLoading}
+                        className="w-full"
+                      >
+                        {twilioLoading ? "Connecting..." : "Connect Twilio"}
+                      </Button>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             )}
