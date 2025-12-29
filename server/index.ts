@@ -20,6 +20,7 @@ import {
   getAssignedNumbers,
   releasePhoneNumber,
   addPhoneNumberToUser,
+  searchTwilioNumbers,
 } from "./routes/phoneNumbers";
 
 import {
