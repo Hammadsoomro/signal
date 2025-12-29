@@ -55,14 +55,6 @@ import {
   exportUserSettings,
 } from "./routes/userSettings";
 
-import {
-  createPaymentIntent,
-  confirmPayment,
-  getPaymentMethods,
-  createCustomer,
-  handleWebhook,
-} from "./routes/stripe";
-
 import { syncPhoneNumberAssignments } from "./routes/syncAssignments";
 
 export function createServer() {
@@ -176,13 +168,6 @@ export function createServer() {
   app.put("/api/user/settings/:section", verifyToken, updateSettingSection);
   app.post("/api/user/settings/reset", verifyToken, resetUserSettings);
   app.get("/api/user/settings/export", verifyToken, exportUserSettings);
-
-  // Stripe payment routes
-  app.post("/api/stripe/create-payment-intent", verifyToken, createPaymentIntent);
-  app.post("/api/stripe/confirm-payment", verifyToken, confirmPayment);
-  app.get("/api/stripe/payment-methods", verifyToken, getPaymentMethods);
-  app.post("/api/stripe/create-customer", verifyToken, createCustomer);
-  app.post("/api/stripe/webhook", handleWebhook);
 
   // Sync routes
   app.post("/api/sync/phone-assignments", verifyToken, syncPhoneNumberAssignments);
