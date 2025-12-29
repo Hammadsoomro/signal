@@ -1,7 +1,11 @@
 import { Request, Response } from "express";
 import PhoneNumber, { IPhoneNumber } from "../models/PhoneNumber";
 import SubAccount from "../models/SubAccount";
+import UserSettings from "../models/UserSettings";
+import User from "../models/User";
+import Transaction from "../models/Transaction";
 import { AuthRequest } from "./auth";
+import { createTwilioService } from "../lib/twilio";
 
 // Get user's purchased phone numbers
 export const getUserPhoneNumbers = async (req: AuthRequest, res: Response) => {
