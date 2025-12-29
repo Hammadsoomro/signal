@@ -159,6 +159,127 @@ export default function Profile() {
     });
   };
 
+  const handleConnectTwilio = async () => {
+    if (!twilioCredentials.accountSid || !twilioCredentials.authToken) {
+      toast({
+        title: "Error",
+        description: "Please fill in both Account SID and Auth Token.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setTwilioLoading(true);
+    try {
+      const response = await fetch("/api/twilio/connect", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(twilioCredentials),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setTwilioConnected(true);
+        toast({
+          title: "Success",
+          description: "Twilio account connected successfully!",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: data.error || "Failed to connect Twilio account.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to connect Twilio account.",
+        variant: "destructive",
+      });
+    } finally {
+      setTwilioLoading(false);
+    }
+  };
+
+  const handleDisconnectTwilio = async () => {
+    setTwilioLoading(true);
+    try {
+      const response = await fetch("/api/twilio/disconnect", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setTwilioConnected(false);
+        setTwilioCredentials({
+          accountSid: "",
+          authToken: "",
+        });
+        toast({
+          title: "Success",
+          description: "Twilio account disconnected successfully!",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: data.error || "Failed to disconnect Twilio account.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to disconnect Twilio account.",
+        variant: "destructive",
+      });
+    } finally {
+      setTwilioLoading(false);
+    }
+  };
+
+  const handleTestTwilio = async () => {
+    setTwilioLoading(true);
+    try {
+      const response = await fetch("/api/twilio/test", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        toast({
+          title: "Success",
+          description: `Twilio connection test passed! Account: ${data.account?.friendlyName}`,
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: data.error || "Twilio connection test failed.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to test Twilio connection.",
+        variant: "destructive",
+      });
+    } finally {
+      setTwilioLoading(false);
+    }
+  };
+
   const getInitials = (firstName: string, lastName: string) => {
     return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
   };
