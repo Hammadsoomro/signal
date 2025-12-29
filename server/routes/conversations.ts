@@ -195,6 +195,16 @@ export const sendSMSMessage = async (req: AuthRequest, res: Response) => {
       });
     }
 
+    // Get user's Twilio credentials
+    const userSettings = await UserSettings.findOne({ userId });
+
+    if (!userSettings?.twilioCredentials?.isConnected) {
+      return res.status(400).json({
+        success: false,
+        message: "Twilio is not connected. Please connect your Twilio account in settings."
+      });
+    }
+
     // Create message record first
     const newMessage = new Message({
       conversationId,
@@ -216,14 +226,27 @@ export const sendSMSMessage = async (req: AuthRequest, res: Response) => {
     conversation.messageCount += 1;
     await conversation.save();
 
-    // TODO: Here you would integrate with SignalWire to actually send the SMS
-    // For now, we'll just mark it as sent
-    newMessage.status = "sent";
+    // Send SMS via Twilio
+    const twilioService = createTwilioService(
+      userSettings.twilioCredentials.accountSid,
+      userSettings.twilioCredentials.authToken
+    );
+
+    const sendResult = await twilioService.sendSMS(fromNumber, toNumber, messageText);
+
+    if (sendResult.success) {
+      newMessage.status = "sent";
+      newMessage.externalId = sendResult.messageId; // Twilio message SID
+    } else {
+      newMessage.status = "failed";
+    }
+
     await newMessage.save();
 
     res.status(200).json({
-      success: true,
-      data: newMessage
+      success: sendResult.success,
+      data: newMessage,
+      error: sendResult.error || null
     });
 
   } catch (error) {
