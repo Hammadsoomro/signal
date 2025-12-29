@@ -31,6 +31,7 @@ export default function Home() {
   const [recentMessages, setRecentMessages] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { balance } = useWallet();
+  const { getUserNumbers } = useUserNumbers();
 
   useEffect(() => {
     loadDashboardData();
@@ -40,26 +41,19 @@ export default function Home() {
     try {
       setIsLoading(true);
 
-      // Load real data from SMS service and database
-      const [messagesData, numbersData] = await Promise.all([
-        signalWireClient.getMessages(10),
-        signalWireClient.getOwnedPhoneNumbers(),
-      ]);
+      // Load real data from database
+      const numbers = getUserNumbers() || [];
 
       // Update stats with real data
       setStats({
-        totalMessages: messagesData.messages?.length || 0,
-        activeNumbers: numbersData.incoming_phone_numbers?.length || 0,
+        totalMessages: 0, // Will be loaded from conversations database
+        activeNumbers: numbers.length,
         subAccounts: 0, // Will load from database
-        messagesSentToday:
-          messagesData.messages?.filter((msg: any) => {
-            const today = new Date().toDateString();
-            return new Date(msg.date_sent).toDateString() === today;
-          }).length || 0,
+        messagesSentToday: 0, // Will be calculated from conversations
       });
 
-      // Set recent messages
-      setRecentMessages(messagesData.messages?.slice(0, 5) || []);
+      // Set recent messages placeholder
+      setRecentMessages([]);
     } catch (error) {
       console.error("Error loading dashboard data:", error);
       // Fallback to empty state for now
