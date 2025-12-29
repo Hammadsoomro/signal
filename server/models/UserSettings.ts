@@ -201,6 +201,24 @@ const UserSettingsSchema: Schema = new Schema(
         max: 10000,
       },
     },
+    twilioCredentials: {
+      accountSid: {
+        type: String,
+        default: null,
+      },
+      authToken: {
+        type: String,
+        default: null,
+      },
+      isConnected: {
+        type: Boolean,
+        default: false,
+      },
+      connectedAt: {
+        type: Date,
+        default: null,
+      },
+    },
   },
   {
     timestamps: true,
