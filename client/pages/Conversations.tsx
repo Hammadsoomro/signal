@@ -87,19 +87,31 @@ export default function Conversations() {
   // Test SMS service connection
   const testSMSService = async () => {
     try {
-      const result = await signalWireClient.testConnection();
-      toast({
-        title: "SMS Service Connection Test",
-        description: `✅ Connected to SMS provider. Found ${result.ownedNumbers.length} owned numbers.`,
+      const response = await fetch("/api/twilio/test", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
       });
-      console.log("SMS service test result:", result);
+
+      const result = await response.json();
+
+      if (result.success) {
+        toast({
+          title: "SMS Service Connection Test",
+          description: `✅ Connected to Twilio. Account: ${result.account?.friendlyName}`,
+        });
+        console.log("SMS service test result:", result);
+      } else {
+        throw new Error(result.error || "Connection test failed");
+      }
     } catch (error) {
       toast({
         title: "SMS Service Connection Failed",
         description:
           error instanceof Error
             ? error.message
-            : "Failed to connect to SMS service",
+            : "Failed to connect to SMS service. Make sure Twilio is connected.",
         variant: "destructive",
       });
     }
