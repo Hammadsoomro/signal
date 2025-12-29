@@ -36,6 +36,12 @@ export interface IUserSettings extends Document {
     apiKeyLabel?: string;
     rateLimitOverride?: number;
   };
+  twilioCredentials?: {
+    accountSid: string;
+    authToken: string;
+    isConnected: boolean;
+    connectedAt?: Date;
+  };
   createdAt: Date;
   updatedAt: Date;
 }
