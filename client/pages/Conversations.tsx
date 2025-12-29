@@ -49,7 +49,6 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { signalWireClient } from "@/lib/signalwire";
 import { useUserNumbers } from "@/contexts/UserNumbersContext";
 import { useConversations } from "@/contexts/ConversationsContext";
 import { useWallet } from "@/contexts/WalletContext";
