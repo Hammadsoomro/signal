@@ -70,6 +70,13 @@ export default function Profile() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showAuthToken, setShowAuthToken] = useState(false);
+  const [twilioConnected, setTwilioConnected] = useState(false);
+  const [twilioLoading, setTwilioLoading] = useState(false);
+  const [twilioCredentials, setTwilioCredentials] = useState({
+    accountSid: "",
+    authToken: "",
+  });
 
   const [profile, setProfile] = useState<UserProfile>({
     id: user?.id || "1",
