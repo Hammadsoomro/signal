@@ -144,6 +144,7 @@ export function createServer() {
   app.post("/api/phone-numbers/purchase", verifyToken, purchasePhoneNumber);
   app.post("/api/phone-numbers/assign", verifyToken, assignPhoneNumber);
   app.get("/api/phone-numbers/available", verifyToken, getAvailableNumbers);
+  app.get("/api/phone-numbers/search", verifyToken, searchTwilioNumbers);
   app.get("/api/phone-numbers/assigned/:subAccountId", verifyToken, getAssignedNumbers);
   app.delete("/api/phone-numbers/:phoneNumberId", verifyToken, releasePhoneNumber);
   app.post("/api/phone-numbers/add-manual", verifyToken, addPhoneNumberToUser);
