@@ -19,6 +19,7 @@ import {
   Camera,
   Save,
   Edit3,
+  Smartphone,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/DashboardLayout";
 import { Textarea } from "@/components/ui/textarea";
