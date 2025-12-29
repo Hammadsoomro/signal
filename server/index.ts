@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
 import { connectDatabase } from "./config/database";
+
 import {
   registerUser,
   loginUser,
@@ -10,6 +11,7 @@ import {
   getCurrentUser,
   googleAuth,
 } from "./routes/auth";
+
 import {
   getUserPhoneNumbers,
   purchasePhoneNumber,
@@ -19,12 +21,14 @@ import {
   releasePhoneNumber,
   addPhoneNumberToUser,
 } from "./routes/phoneNumbers";
+
 import {
   getWalletBalance,
   getTransactionHistory,
   debitWallet,
   creditWallet,
 } from "./routes/wallet";
+
 import {
   getUserSubAccounts,
   createSubAccount,
@@ -32,6 +36,7 @@ import {
   deleteSubAccount,
   transferFunds,
 } from "./routes/subAccounts";
+
 import {
   getUserConversations,
   getConversationMessages,
@@ -41,6 +46,7 @@ import {
   deleteConversation,
   receiveSMSMessage,
 } from "./routes/conversations";
+
 import {
   getUserSettings,
   updateUserSettings,
@@ -48,6 +54,7 @@ import {
   resetUserSettings,
   exportUserSettings,
 } from "./routes/userSettings";
+
 import {
   createPaymentIntent,
   confirmPayment,
@@ -55,6 +62,7 @@ import {
   createCustomer,
   handleWebhook,
 } from "./routes/stripe";
+
 import { syncPhoneNumberAssignments } from "./routes/syncAssignments";
 
 export function createServer() {
@@ -68,7 +76,7 @@ export function createServer() {
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
-  // Example API routes
+  // Health check route
   app.get("/api/ping", (_req, res) => {
     const ping = process.env.PING_MESSAGE ?? "ping";
     res.json({ message: ping });
@@ -86,27 +94,20 @@ export function createServer() {
       });
     } catch (error) {
       console.error("Database test error:", error);
-      res
-        .status(500)
-        .json({
-          error: "Database test failed",
-          details: error?.message || error,
-        });
+      res.status(500).json({
+        error: "Database test failed",
+        details: error instanceof Error ? error.message : String(error),
+      });
     }
   });
 
   function getConnectionStatus(status: number) {
     switch (status) {
-      case 0:
-        return "disconnected";
-      case 1:
-        return "connected";
-      case 2:
-        return "connecting";
-      case 3:
-        return "disconnecting";
-      default:
-        return "unknown";
+      case 0: return "disconnected";
+      case 1: return "connected";
+      case 2: return "connecting";
+      case 3: return "disconnecting";
+      default: return "unknown";
     }
   }
 
@@ -143,16 +144,8 @@ export function createServer() {
   app.post("/api/phone-numbers/purchase", verifyToken, purchasePhoneNumber);
   app.post("/api/phone-numbers/assign", verifyToken, assignPhoneNumber);
   app.get("/api/phone-numbers/available", verifyToken, getAvailableNumbers);
-  app.get(
-    "/api/phone-numbers/assigned/:subAccountId",
-    verifyToken,
-    getAssignedNumbers,
-  );
-  app.delete(
-    "/api/phone-numbers/:phoneNumberId",
-    verifyToken,
-    releasePhoneNumber,
-  );
+  app.get("/api/phone-numbers/assigned/:subAccountId", verifyToken, getAssignedNumbers);
+  app.delete("/api/phone-numbers/:phoneNumberId", verifyToken, releasePhoneNumber);
   app.post("/api/phone-numbers/add-manual", verifyToken, addPhoneNumberToUser);
 
   // Wallet routes
@@ -170,24 +163,12 @@ export function createServer() {
 
   // Conversation routes
   app.get("/api/conversations", verifyToken, getUserConversations);
-  app.get(
-    "/api/conversations/:conversationId/messages",
-    verifyToken,
-    getConversationMessages,
-  );
+  app.get("/api/conversations/:conversationId/messages", verifyToken, getConversationMessages);
   app.post("/api/conversations", verifyToken, createOrGetConversation);
   app.post("/api/conversations/send-sms", verifyToken, sendSMSMessage);
-  app.put(
-    "/api/conversations/:conversationId",
-    verifyToken,
-    updateConversation,
-  );
-  app.delete(
-    "/api/conversations/:conversationId",
-    verifyToken,
-    deleteConversation,
-  );
-  app.post("/api/sms/webhook", receiveSMSMessage); // Webhook for incoming SMS
+  app.put("/api/conversations/:conversationId", verifyToken, updateConversation);
+  app.delete("/api/conversations/:conversationId", verifyToken, deleteConversation);
+  app.post("/api/sms/webhook", receiveSMSMessage);
 
   // User Settings routes
   app.get("/api/user/settings", verifyToken, getUserSettings);
@@ -197,22 +178,14 @@ export function createServer() {
   app.get("/api/user/settings/export", verifyToken, exportUserSettings);
 
   // Stripe payment routes
-  app.post(
-    "/api/stripe/create-payment-intent",
-    verifyToken,
-    createPaymentIntent,
-  );
+  app.post("/api/stripe/create-payment-intent", verifyToken, createPaymentIntent);
   app.post("/api/stripe/confirm-payment", verifyToken, confirmPayment);
   app.get("/api/stripe/payment-methods", verifyToken, getPaymentMethods);
   app.post("/api/stripe/create-customer", verifyToken, createCustomer);
   app.post("/api/stripe/webhook", handleWebhook);
 
   // Sync routes
-  app.post(
-    "/api/sync/phone-assignments",
-    verifyToken,
-    syncPhoneNumberAssignments,
-  );
+  app.post("/api/sync/phone-assignments", verifyToken, syncPhoneNumberAssignments);
 
   // Handle 404 for API routes
   app.all("/api/*", (req, res) => {
