@@ -1,8 +1,6 @@
-
+import "dotenv/config";
 import express from "express";
 import cors from "cors";
-import dotenv from "dotenv";
-import { createServer as createHttpServer } from "http";
 import mongoose from "mongoose";
 import { connectDatabase } from "./config/database";
 import {
@@ -59,12 +57,8 @@ import {
 } from "./routes/stripe";
 import { syncPhoneNumberAssignments } from "./routes/syncAssignments";
 
-// Load environment variables
-dotenv.config();
-
 export function createServer() {
   const app = express();
-
 
   // Initialize MongoDB connection
   connectDatabase();
@@ -75,15 +69,11 @@ export function createServer() {
   app.use(express.urlencoded({ extended: true }));
 
   // Example API routes
-  // Public routes
   app.get("/api/ping", (_req, res) => {
     const ping = process.env.PING_MESSAGE ?? "ping";
-    res.json({ message: "Hello from Connectify server!" });
+    res.json({ message: ping });
   });
 
-  app.get("/api/demo", handleDemo);
-
-  
   // Database test endpoint
   app.get("/api/db-test", async (_req, res) => {
     try {
