@@ -1190,7 +1190,8 @@ export default function Profile() {
                   ) : (
                     <div className="space-y-4">
                       <p className="text-sm text-gray-600">
-                        Connect your Twilio account to send SMS messages and manage phone numbers.
+                        Connect your Twilio account to send SMS messages and
+                        manage phone numbers.
                       </p>
 
                       <div>

@@ -103,11 +103,16 @@ export function createServer() {
 
   function getConnectionStatus(status: number) {
     switch (status) {
-      case 0: return "disconnected";
-      case 1: return "connected";
-      case 2: return "connecting";
-      case 3: return "disconnecting";
-      default: return "unknown";
+      case 0:
+        return "disconnected";
+      case 1:
+        return "connected";
+      case 2:
+        return "connecting";
+      case 3:
+        return "disconnecting";
+      default:
+        return "unknown";
     }
   }
 
@@ -145,8 +150,16 @@ export function createServer() {
   app.post("/api/phone-numbers/assign", verifyToken, assignPhoneNumber);
   app.get("/api/phone-numbers/available", verifyToken, getAvailableNumbers);
   app.get("/api/phone-numbers/search", verifyToken, searchTwilioNumbers);
-  app.get("/api/phone-numbers/assigned/:subAccountId", verifyToken, getAssignedNumbers);
-  app.delete("/api/phone-numbers/:phoneNumberId", verifyToken, releasePhoneNumber);
+  app.get(
+    "/api/phone-numbers/assigned/:subAccountId",
+    verifyToken,
+    getAssignedNumbers,
+  );
+  app.delete(
+    "/api/phone-numbers/:phoneNumberId",
+    verifyToken,
+    releasePhoneNumber,
+  );
   app.post("/api/phone-numbers/add-manual", verifyToken, addPhoneNumberToUser);
 
   // Wallet routes
@@ -164,11 +177,23 @@ export function createServer() {
 
   // Conversation routes
   app.get("/api/conversations", verifyToken, getUserConversations);
-  app.get("/api/conversations/:conversationId/messages", verifyToken, getConversationMessages);
+  app.get(
+    "/api/conversations/:conversationId/messages",
+    verifyToken,
+    getConversationMessages,
+  );
   app.post("/api/conversations", verifyToken, createOrGetConversation);
   app.post("/api/conversations/send-sms", verifyToken, sendSMSMessage);
-  app.put("/api/conversations/:conversationId", verifyToken, updateConversation);
-  app.delete("/api/conversations/:conversationId", verifyToken, deleteConversation);
+  app.put(
+    "/api/conversations/:conversationId",
+    verifyToken,
+    updateConversation,
+  );
+  app.delete(
+    "/api/conversations/:conversationId",
+    verifyToken,
+    deleteConversation,
+  );
   app.post("/api/sms/webhook", receiveSMSMessage);
 
   // User Settings routes
@@ -185,7 +210,11 @@ export function createServer() {
   app.post("/api/twilio/test", verifyToken, testTwilioConnection);
 
   // Sync routes
-  app.post("/api/sync/phone-assignments", verifyToken, syncPhoneNumberAssignments);
+  app.post(
+    "/api/sync/phone-assignments",
+    verifyToken,
+    syncPhoneNumberAssignments,
+  );
 
   // Handle 404 for API routes
   app.all("/api/*", (req, res) => {

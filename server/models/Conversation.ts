@@ -152,8 +152,8 @@ ConversationSchema.index({
   lastMessageTime: -1,
 });
 
-export const Message = mongoose.models.Message || mongoose.model<IMessage>("Message", MessageSchema);
-export const Conversation = mongoose.models.Conversation || mongoose.model<IConversation>(
-  "Conversation",
-  ConversationSchema,
-);
+export const Message =
+  mongoose.models.Message || mongoose.model<IMessage>("Message", MessageSchema);
+export const Conversation =
+  mongoose.models.Conversation ||
+  mongoose.model<IConversation>("Conversation", ConversationSchema);

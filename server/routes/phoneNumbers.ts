@@ -73,7 +73,8 @@ export const purchasePhoneNumber = async (req: AuthRequest, res: Response) => {
     if (!userSettings?.twilioCredentials?.isConnected) {
       return res.status(400).json({
         success: false,
-        message: "Twilio is not connected. Please connect your Twilio account in settings.",
+        message:
+          "Twilio is not connected. Please connect your Twilio account in settings.",
       });
     }
 
@@ -99,7 +100,7 @@ export const purchasePhoneNumber = async (req: AuthRequest, res: Response) => {
     // Purchase number via Twilio
     const twilioService = createTwilioService(
       userSettings.twilioCredentials.accountSid,
-      userSettings.twilioCredentials.authToken
+      userSettings.twilioCredentials.authToken,
     );
 
     const purchaseResult = await twilioService.purchasePhoneNumber(number);
@@ -139,9 +140,11 @@ export const purchasePhoneNumber = async (req: AuthRequest, res: Response) => {
       state,
       country,
       monthlyPrice,
-      capabilities: purchaseResult.capabilities ?
-        Object.keys(purchaseResult.capabilities).filter(k => purchaseResult.capabilities[k]) :
-        capabilities || ["SMS", "Voice"],
+      capabilities: purchaseResult.capabilities
+        ? Object.keys(purchaseResult.capabilities).filter(
+            (k) => purchaseResult.capabilities[k],
+          )
+        : capabilities || ["SMS", "Voice"],
       isActive: true,
       purchaseDate: new Date(),
       assignedTo: null,
@@ -277,14 +280,15 @@ export const searchTwilioNumbers = async (req: AuthRequest, res: Response) => {
     if (!userSettings?.twilioCredentials?.isConnected) {
       return res.status(400).json({
         success: false,
-        message: "Twilio is not connected. Please connect your Twilio account in settings.",
+        message:
+          "Twilio is not connected. Please connect your Twilio account in settings.",
       });
     }
 
     // Search for available numbers via Twilio
     const twilioService = createTwilioService(
       userSettings.twilioCredentials.accountSid,
-      userSettings.twilioCredentials.authToken
+      userSettings.twilioCredentials.authToken,
     );
 
     const searchParams: any = {};
@@ -295,7 +299,10 @@ export const searchTwilioNumbers = async (req: AuthRequest, res: Response) => {
       searchParams.contains = searchQuery;
     }
 
-    const result = await twilioService.getAvailablePhoneNumbers(country as string, searchParams);
+    const result = await twilioService.getAvailablePhoneNumbers(
+      country as string,
+      searchParams,
+    );
 
     if (!result.success) {
       return res.status(400).json({

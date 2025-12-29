@@ -139,15 +139,19 @@ export default function BuyNumbers() {
       // Search for numbers via Twilio backend API
       const params = new URLSearchParams();
       if (selectedCountry) params.append("country", selectedCountry);
-      if (selectedState && selectedState !== "all") params.append("areaCode", selectedState);
+      if (selectedState && selectedState !== "all")
+        params.append("areaCode", selectedState);
       if (searchQuery) params.append("searchQuery", searchQuery);
 
-      const response = await fetch(`/api/phone-numbers/search?${params.toString()}`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        `/api/phone-numbers/search?${params.toString()}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
         },
-      });
+      );
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -164,9 +168,9 @@ export default function BuyNumbers() {
         state: num.isoCountry || selectedCountry,
         country: selectedCountry,
         price: 1.0, // Monthly price
-        features: num.capabilities ?
-          Object.keys(num.capabilities).filter(k => num.capabilities[k]) :
-          ["SMS"],
+        features: num.capabilities
+          ? Object.keys(num.capabilities).filter((k) => num.capabilities[k])
+          : ["SMS"],
         carrier: "Twilio",
       }));
 
@@ -184,7 +188,10 @@ export default function BuyNumbers() {
 
       toast({
         title: "Service Unavailable",
-        description: error instanceof Error ? error.message : "Failed to search available numbers. Make sure Twilio is connected in settings.",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Failed to search available numbers. Make sure Twilio is connected in settings.",
         variant: "destructive",
       });
     } finally {

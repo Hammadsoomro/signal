@@ -74,7 +74,7 @@ export default function Conversations() {
     sendMessage: sendMessageAPI,
     updateConversation: updateConversationAPI,
     deleteConversation: deleteConversationAPI,
-    getConversationById
+    getConversationById,
   } = useConversations();
   const { deductBalance } = useWallet();
   const [currentMessages, setCurrentMessages] = useState<Message[]>([]);
@@ -165,7 +165,10 @@ export default function Conversations() {
     }
 
     try {
-      const success = await deductBalance(smsPrice, `SMS sent to ${conversation.contactNumber}`);
+      const success = await deductBalance(
+        smsPrice,
+        `SMS sent to ${conversation.contactNumber}`,
+      );
       if (!success) {
         return; // Insufficient balance, error already shown
       }
@@ -187,7 +190,7 @@ export default function Conversations() {
         selectedConversation,
         selectedNumber,
         conversation.contactNumber,
-        message.trim()
+        message.trim(),
       );
 
       if (success) {
@@ -258,12 +261,16 @@ export default function Conversations() {
     const conv = conversations.find((c) => c._id === conversationId);
     if (!conv) return;
 
-    await updateConversationAPI(conversationId, { isArchived: !conv.isArchived });
+    await updateConversationAPI(conversationId, {
+      isArchived: !conv.isArchived,
+    });
   };
 
   const getCurrentConversation = () => {
     if (!selectedConversation || !conversations) return null;
-    return conversations.find((conv) => conv._id === selectedConversation) || null;
+    return (
+      conversations.find((conv) => conv._id === selectedConversation) || null
+    );
   };
 
   const getMessageStatus = (status: string) => {
@@ -320,7 +327,9 @@ export default function Conversations() {
     }
   };
 
-  const activeConversations = (conversations || []).filter((conv) => !conv?.isArchived);
+  const activeConversations = (conversations || []).filter(
+    (conv) => !conv?.isArchived,
+  );
   const sortedConversations = activeConversations.sort((a, b) => {
     // Pinned conversations first
     if (a.isPinned && !b.isPinned) return -1;
@@ -354,7 +363,7 @@ export default function Conversations() {
 
     const conversation = await createOrGetConversation(
       newContact.phone.trim(),
-      newContact.name.trim() || newContact.phone.trim()
+      newContact.name.trim() || newContact.phone.trim(),
     );
 
     if (conversation) {
@@ -555,7 +564,9 @@ export default function Conversations() {
                     >
                       <div className="flex items-center gap-3">
                         <Avatar>
-                          <AvatarFallback>{(conv.contactName || conv.contactNumber).charAt(0)}</AvatarFallback>
+                          <AvatarFallback>
+                            {(conv.contactName || conv.contactNumber).charAt(0)}
+                          </AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
@@ -617,12 +628,15 @@ export default function Conversations() {
                   <div className="flex items-center gap-3">
                     <Avatar>
                       <AvatarFallback>
-                        {getCurrentConversation()?.contactName?.charAt(0) || getCurrentConversation()?.contactNumber?.charAt(0) || '?'}
+                        {getCurrentConversation()?.contactName?.charAt(0) ||
+                          getCurrentConversation()?.contactNumber?.charAt(0) ||
+                          "?"}
                       </AvatarFallback>
                     </Avatar>
                     <div>
                       <h3 className="font-medium">
-                        {getCurrentConversation()?.contactName || getCurrentConversation()?.contactNumber}
+                        {getCurrentConversation()?.contactName ||
+                          getCurrentConversation()?.contactNumber}
                       </h3>
                       <p className="text-sm text-muted-foreground">
                         {getCurrentConversation()?.contactNumber}
@@ -652,11 +666,11 @@ export default function Conversations() {
                   {currentMessages?.map((msg) => (
                     <div
                       key={msg._id}
-                      className={`flex ${msg.direction === 'outbound' ? "justify-end" : "justify-start"}`}
+                      className={`flex ${msg.direction === "outbound" ? "justify-end" : "justify-start"}`}
                     >
                       <div
                         className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                          msg.direction === 'outbound'
+                          msg.direction === "outbound"
                             ? "bg-primary text-primary-foreground"
                             : "bg-muted"
                         }`}
@@ -664,7 +678,7 @@ export default function Conversations() {
                         <p className="text-sm">{msg.content}</p>
                         <div
                           className={`flex items-center justify-between gap-2 mt-1 ${
-                            msg.direction === 'outbound'
+                            msg.direction === "outbound"
                               ? "text-primary-foreground/70"
                               : "text-muted-foreground"
                           }`}
@@ -672,7 +686,8 @@ export default function Conversations() {
                           <span className="text-xs">
                             {formatTime(msg.createdAt)}
                           </span>
-                          {msg.direction === 'outbound' && getMessageStatus(msg.status)}
+                          {msg.direction === "outbound" &&
+                            getMessageStatus(msg.status)}
                         </div>
                       </div>
                     </div>

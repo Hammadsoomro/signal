@@ -92,7 +92,8 @@ export async function connectTwilio(req: Request, res: Response) {
     console.error("Connect Twilio error:", error);
     return res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : "Failed to connect Twilio",
+      error:
+        error instanceof Error ? error.message : "Failed to connect Twilio",
     });
   }
 }
@@ -137,7 +138,8 @@ export async function disconnectTwilio(req: Request, res: Response) {
     console.error("Disconnect Twilio error:", error);
     return res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : "Failed to disconnect Twilio",
+      error:
+        error instanceof Error ? error.message : "Failed to disconnect Twilio",
     });
   }
 }
@@ -171,7 +173,8 @@ export async function getTwilioStatus(req: Request, res: Response) {
     console.error("Get Twilio status error:", error);
     return res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : "Failed to get Twilio status",
+      error:
+        error instanceof Error ? error.message : "Failed to get Twilio status",
     });
   }
 }
@@ -213,7 +216,10 @@ export async function testTwilioConnection(req: Request, res: Response) {
     console.error("Test Twilio connection error:", error);
     return res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : "Failed to test Twilio connection",
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to test Twilio connection",
     });
   }
 }

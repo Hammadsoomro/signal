@@ -2,7 +2,7 @@ import { defineConfig, Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import dotenv from "dotenv";
 import path from "path";
-import { createServer } from "./server";   // ✅ correct export name
+import { createServer } from "./server"; // ✅ correct export name
 
 dotenv.config();
 
@@ -33,7 +33,7 @@ function expressPlugin(): Plugin {
     name: "express-plugin",
     apply: "serve", // Only apply during development (serve mode)
     configureServer(server) {
-      const app = createServer();   // ✅ uses your server/index.ts
+      const app = createServer(); // ✅ uses your server/index.ts
 
       // Add Express app as middleware to Vite dev server
       server.middlewares.use(app);

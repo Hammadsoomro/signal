@@ -33,11 +33,13 @@ const ScheduledMessageSchema: Schema = new Schema(
       required: true,
       trim: true,
     },
-    recipients: [{
-      type: String,
-      required: true,
-      trim: true,
-    }],
+    recipients: [
+      {
+        type: String,
+        required: true,
+        trim: true,
+      },
+    ],
     message: {
       type: String,
       required: true,
@@ -80,10 +82,12 @@ const ScheduledMessageSchema: Schema = new Schema(
         type: String,
         trim: true,
       },
-      tags: [{
-        type: String,
-        trim: true,
-      }],
+      tags: [
+        {
+          type: String,
+          trim: true,
+        },
+      ],
       priority: {
         type: String,
         enum: ["low", "normal", "high"],
@@ -93,7 +97,7 @@ const ScheduledMessageSchema: Schema = new Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Add indexes for better query performance
@@ -101,4 +105,5 @@ ScheduledMessageSchema.index({ status: 1 });
 ScheduledMessageSchema.index({ scheduledFor: 1 });
 ScheduledMessageSchema.index({ scheduledFor: 1, status: 1 }); // For background job processing
 
-export default mongoose.models.ScheduledMessage || mongoose.model<IScheduledMessage>("ScheduledMessage", ScheduledMessageSchema);
+export default mongoose.models.ScheduledMessage ||
+  mongoose.model<IScheduledMessage>("ScheduledMessage", ScheduledMessageSchema);

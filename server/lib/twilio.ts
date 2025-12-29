@@ -32,7 +32,8 @@ export class TwilioService {
         createdAt: message.dateCreated,
       };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error";
       console.error("Twilio SMS send failed:", errorMessage);
       return {
         success: false,
@@ -46,13 +47,21 @@ export class TwilioService {
    */
   async getAvailablePhoneNumbers(
     countryCode: string = "US",
-    searchQuery?: { areaCode?: string; contains?: string; distance?: number; inPostalCode?: string; nearNumber?: string }
+    searchQuery?: {
+      areaCode?: string;
+      contains?: string;
+      distance?: number;
+      inPostalCode?: string;
+      nearNumber?: string;
+    },
   ) {
     try {
-      const available = await this.client.availablePhoneNumbers(countryCode).local.list({
-        ...searchQuery,
-        limit: 20,
-      });
+      const available = await this.client
+        .availablePhoneNumbers(countryCode)
+        .local.list({
+          ...searchQuery,
+          limit: 20,
+        });
 
       return {
         success: true,
@@ -72,7 +81,8 @@ export class TwilioService {
         })),
       };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error";
       console.error("Twilio get available numbers failed:", errorMessage);
       return {
         success: false,
@@ -87,9 +97,11 @@ export class TwilioService {
    */
   async purchasePhoneNumber(phoneNumber: string) {
     try {
-      const incomingPhoneNumber = await this.client.incomingPhoneNumbers.create({
-        phoneNumber,
-      });
+      const incomingPhoneNumber = await this.client.incomingPhoneNumbers.create(
+        {
+          phoneNumber,
+        },
+      );
 
       return {
         success: true,
@@ -104,7 +116,8 @@ export class TwilioService {
         },
       };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error";
       console.error("Twilio purchase phone number failed:", errorMessage);
       return {
         success: false,
@@ -118,7 +131,9 @@ export class TwilioService {
    */
   async getOwnedPhoneNumbers() {
     try {
-      const incomingPhoneNumbers = await this.client.incomingPhoneNumbers.list({ limit: 100 });
+      const incomingPhoneNumbers = await this.client.incomingPhoneNumbers.list({
+        limit: 100,
+      });
 
       return {
         success: true,
@@ -137,7 +152,8 @@ export class TwilioService {
         })),
       };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error";
       console.error("Twilio get owned phone numbers failed:", errorMessage);
       return {
         success: false,
@@ -159,7 +175,8 @@ export class TwilioService {
         message: "Phone number released successfully",
       };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error";
       console.error("Twilio release phone number failed:", errorMessage);
       return {
         success: false,
@@ -191,7 +208,8 @@ export class TwilioService {
         })),
       };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error";
       console.error("Twilio get messages failed:", errorMessage);
       return {
         success: false,
@@ -206,7 +224,9 @@ export class TwilioService {
    */
   async testConnection() {
     try {
-      const account = await this.client.api.accounts(this.credentials.accountSid).fetch();
+      const account = await this.client.api
+        .accounts(this.credentials.accountSid)
+        .fetch();
 
       return {
         success: true,
@@ -218,7 +238,8 @@ export class TwilioService {
         },
       };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error";
       console.error("Twilio connection test failed:", errorMessage);
       return {
         success: false,
@@ -231,6 +252,9 @@ export class TwilioService {
 /**
  * Factory function to create a Twilio service instance
  */
-export function createTwilioService(accountSid: string, authToken: string): TwilioService {
+export function createTwilioService(
+  accountSid: string,
+  authToken: string,
+): TwilioService {
   return new TwilioService({ accountSid, authToken });
 }
