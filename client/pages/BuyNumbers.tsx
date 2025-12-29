@@ -39,7 +39,6 @@ import {
   Wallet as WalletIcon,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { signalWireClient } from "@/lib/signalwire";
 import { useUserNumbers, PurchasedNumber } from "@/contexts/UserNumbersContext";
 import { useWallet } from "@/contexts/WalletContext";
 
