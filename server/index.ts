@@ -64,7 +64,7 @@ dotenv.config();
 
 export function createServer() {
   const app = express();
-  const server = createHttpServer(app);
+
 
   // Initialize MongoDB connection
   connectDatabase();
