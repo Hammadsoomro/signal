@@ -176,6 +176,12 @@ export function createServer() {
   app.post("/api/user/settings/reset", verifyToken, resetUserSettings);
   app.get("/api/user/settings/export", verifyToken, exportUserSettings);
 
+  // Twilio Settings routes
+  app.post("/api/twilio/connect", verifyToken, connectTwilio);
+  app.post("/api/twilio/disconnect", verifyToken, disconnectTwilio);
+  app.get("/api/twilio/status", verifyToken, getTwilioStatus);
+  app.post("/api/twilio/test", verifyToken, testTwilioConnection);
+
   // Sync routes
   app.post("/api/sync/phone-assignments", verifyToken, syncPhoneNumberAssignments);
 
