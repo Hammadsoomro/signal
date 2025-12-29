@@ -242,7 +242,7 @@ export default function BuyNumbers() {
         throw new Error("Failed to purchase phone number");
       }
     } catch (error) {
-      console.error("SignalWire purchase error:", error);
+      console.error("Purchase error:", error);
       toast({
         title: "Purchase Failed",
         description:
