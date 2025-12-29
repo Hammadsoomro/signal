@@ -1,7 +1,9 @@
 import { Request, Response } from "express";
 import { Conversation, Message } from "../models/Conversation";
 import User from "../models/User";
+import UserSettings from "../models/UserSettings";
 import { AuthRequest } from "./auth";
+import { createTwilioService } from "../lib/twilio";
 
 // Get user's conversations
 export const getUserConversations = async (req: AuthRequest, res: Response) => {
